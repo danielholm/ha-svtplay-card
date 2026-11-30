@@ -55,6 +55,14 @@ function parseInput(input) {
       return { slug: null, error: `Invalid link: ${raw}` };
     }
 
+    const hostname = url.hostname.toLowerCase();
+    if (
+      !["http:", "https:"].includes(url.protocol) ||
+      (hostname !== "svtplay.se" && !hostname.endsWith(".svtplay.se"))
+    ) {
+      return { slug: null, error: `Unsupported link host: ${hostname || "unknown"}` };
+    }
+
     const seg = url.pathname.split("/").filter(Boolean);
     if (seg[0] === "kanaler" && seg[1]) {
       return { slug: slugify(seg[1]), mode: "channel" };
@@ -141,11 +149,16 @@ class SvtPlayCard extends HTMLElement {
     const c = this._config;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
 
+    const columns = Math.min(6, Math.max(1, Math.floor(Number(c.columns) || 2)));
+    const ratio = String(c.aspect_ratio ?? "16/9");
+    const aspectRatio = /^\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?$/.test(ratio) ? ratio : "16/9";
+
     const tiles = this._items
       .map((it, i) => {
-        const hasName = c.show_names === true || c.show_names === "auto" || !it.image;
-        const bg = it.image
-          ? `background-image:url("${encodeURI(it.image).replace(/"/g, "%22")}")`
+        const image = escapeCssUrl(it.image);
+        const hasName = c.show_names === true || c.show_names === "auto" || !image;
+        const bg = image
+          ? `background-image:url("${image}")`
           : `background:linear-gradient(135deg,hsl(${hueFor(it.title)} 45% 32%),hsl(${(hueFor(it.title) + 40) % 360} 50% 20%))`;
 
         return `
@@ -164,14 +177,14 @@ class SvtPlayCard extends HTMLElement {
         ha-card { overflow: hidden; }
         .grid {
           display: grid;
-          grid-template-columns: repeat(${Number(c.columns) || 2}, 1fr);
+          grid-template-columns: repeat(${columns}, 1fr);
           gap: var(--svtplay-gap, 4px);
           padding: ${c.title ? "0 8px 8px" : "8px"};
         }
         .tile {
           position: relative; padding: 0; border: 0; cursor: pointer;
           border-radius: var(--ha-card-border-radius, 12px); overflow: hidden;
-          aspect-ratio: ${escapeHtml(c.aspect_ratio)}; background: #111;
+          aspect-ratio: ${aspectRatio}; background: #111;
           transition: transform .12s ease, filter .12s ease;
           font: inherit;
         }
@@ -270,21 +283,51 @@ function escapeHtml(value) {
   }[character]));
 }
 
-if (!customElements.get("svtplay-card")) {
+/** Return a CSS-string-safe URL, or null when the scheme is not allowed. */
+function escapeCssUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const raw = value.trim();
+  let url;
+
+  try {
+    if (raw.startsWith("//")) {
+      url = new URL(`https:${raw}`);
+    } else if (raw.startsWith("/")) {
+      // Keep local absolute paths local; protocol-relative URLs were handled above.
+      url = new URL(raw, "https://local.invalid");
+      return `${url.pathname}${url.search}${url.hash}`
+        .replace(/\\/g, "%5C")
+        .replace(/"/g, "%22");
+    } else {
+      url = new URL(raw);
+    }
+  } catch (e) {
+    return null;
+  }
+
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  return url.href.replace(/\\/g, "%5C").replace(/"/g, "%22");
+}
+
+if (typeof customElements !== "undefined" && !customElements.get("svtplay-card")) {
   customElements.define("svtplay-card", SvtPlayCard);
 }
 
-window.customCards = window.customCards || [];
-if (!window.customCards.some((card) => card.type === "svtplay-card")) {
-  window.customCards.push({
-    type: "svtplay-card",
-    name: "SVT Play Card",
-    description: "Buttons that start SVT Play programmes through the svt_play integration",
-  });
+if (typeof window !== "undefined") {
+  window.customCards = window.customCards || [];
+  if (!window.customCards.some((card) => card.type === "svtplay-card")) {
+    window.customCards.push({
+      type: "svtplay-card",
+      name: "SVT Play Card",
+      description: "Buttons that start SVT Play programmes through the svt_play integration",
+    });
+  }
+
+  console.info(
+    `%c svtplay-card %c ${CARD_VERSION} `,
+    "background:#1e6b3a;color:#fff",
+    "background:#333;color:#fff"
+  );
 }
 
-console.info(
-  `%c svtplay-card %c ${CARD_VERSION} `,
-  "background:#1e6b3a;color:#fff",
-  "background:#333;color:#fff"
-);
+export { MODES, slugify, prettify, parseInput, hueFor, escapeHtml, escapeCssUrl };
