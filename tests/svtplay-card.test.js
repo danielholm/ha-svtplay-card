@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import {
+// The card module defines a custom element. Provide the minimal browser global
+// needed to import it in Node while keeping the utility tests DOM-independent.
+globalThis.HTMLElement ??= class HTMLElement {};
+
+const {
   MODES,
   slugify,
   prettify,
@@ -9,7 +13,7 @@ import {
   hueFor,
   escapeCssUrl,
   escapeHtml,
-} from "../svtplay-card.js";
+} = await import("../svtplay-card.js");
 
 test("slugify normalizes Swedish text and punctuation", () => {
   assert.equal(slugify("Trädgårdstider"), "tradgardstider");
