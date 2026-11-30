@@ -1,6 +1,10 @@
 # SVT Play Card
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
+[![Latest release](https://img.shields.io/github/v/release/danielholm/ha-svtplay-card?display_name=tag)](https://github.com/danielholm/ha-svtplay-card/releases/latest)
+[![GitHub downloads](https://img.shields.io/github/downloads/danielholm/ha-svtplay-card/total)](https://github.com/danielholm/ha-svtplay-card/releases)
+
+[![Open your Home Assistant instance and add this repository to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=danielholm&repository=ha-svtplay-card&category=plugin)
 
 A Lovelace card that turns SVT Play programme names or links into tap-to-play buttons for your Home Assistant media players.
 
@@ -16,17 +20,19 @@ Type `Aktuellt`, `Trädgårdstider`, or paste a link such as `https://www.svtpla
 
 ### HACS
 
+Use the **Open your Home Assistant instance and add this repository to HACS** button above, or:
+
 1. Open HACS in Home Assistant.
 2. Open **Frontend**.
 3. Open the menu and select **Custom repositories**.
 4. Add `https://github.com/danielholm/ha-svtplay-card` with category **Dashboard**.
 5. Find **SVT Play Card**, download it, and reload the browser.
 
-This repository is also prepared for inclusion in the HACS default repository catalogue. Until then, use it as a custom repository.
+This repository is prepared for inclusion in the HACS default repository catalogue. Until it is listed there, add it as a custom repository.
 
 ### Manual installation
 
-1. Download `svtplay-card.js` from the latest release.
+1. Download `svtplay-card.js` from the [latest release](https://github.com/danielholm/ha-svtplay-card/releases/latest).
 2. Copy it to `/config/www/svtplay-card.js`.
 3. Go to **Settings → Dashboards → Resources**.
 4. Add `/local/svtplay-card.js` as **JavaScript Module**.
@@ -91,6 +97,9 @@ Invalid entries are displayed as disabled, dashed tiles. Hover over or otherwise
 
 The card does not retrieve artwork by itself because SVT APIs are not directly available to the browser. Set `image:` for each programme. Images placed under `/config/www/` remain local and do not depend on SVT changing its image IDs. Tiles without images use a stable colour derived from the programme title.
 
+## Badges
+
+The version badge shows the latest GitHub release tag. The downloads badge counts downloads of assets attached to GitHub releases; it does not count HACS installations. These badges will show meaningful values once releases are published.
 
 ## License
 
