@@ -35,7 +35,7 @@ This repository is also prepared for inclusion in the HACS default repository ca
 ## Configuration
 
 ```yaml
- type: custom:svtplay-card
+type: custom:svtplay-card
 entity: media_player.living_room_tv
 columns: 2
 programs:
@@ -91,14 +91,6 @@ Invalid entries are displayed as disabled, dashed tiles. Hover over or otherwise
 
 The card does not retrieve artwork by itself because SVT APIs are not directly available to the browser. Set `image:` for each programme. Images placed under `/config/www/` remain local and do not depend on SVT changing its image IDs. Tiles without images use a stable colour derived from the programme title.
 
-## Release checklist
-
-Before publishing a GitHub release:
-
-1. Update `CARD_VERSION` in `svtplay-card.js`.
-2. Commit and push the new files.
-3. Create a GitHub release, for example `v0.1.0`.
-4. Verify that `hacs.json` and `svtplay-card.js` are included in the repository root.
 
 ## License
 
